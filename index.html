@@ -373,7 +373,7 @@
             </button>
 
             <h3 class="text-2xl font-black text-white mb-1">Pasarela de Pago Segura B2B</h3>
-            <p id="modalSubtitulo" class="text-brand-cyan text-xs font-semibold mb-6">Suscripción Empresarial Soporte360 — Plan Pro PyME (14 Días Gratis — luego $169.00/mes)</p>
+            <p id="modalSubtitulo" class="text-brand-cyan text-xs font-semibold mb-6">Suscripción Empresarial Soporte360</p>
 
             <form id="paymentForm" onsubmit="procesarPago(event)" class="space-y-4 text-xs">
                 <div>
@@ -431,7 +431,7 @@
                 <div class="pt-4 border-t border-slate-700/60 flex items-center justify-between">
                     <span class="text-slate-400"><i class="fa-solid fa-lock text-emerald-400 mr-1"></i> Cifrado SSL 256-bit</span>
                     <button type="submit" id="btnConfirmarPago" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-6 py-3 rounded-xl transition">
-                        Activar 14 Días Gratis ($0.00 Hoy)
+                        Confirmar Suscripción
                     </button>
                 </div>
             </form>
@@ -558,8 +558,17 @@
             montoPlanSeleccionado = monto;
             document.getElementById('paymentForm').reset();
             selectCard('visa');
-            document.getElementById('modalSubtitulo').innerText = `Suscripción Empresarial Soporte360 — ${planNombre} (14 Días Gratis — luego $${monto}.00/mes)`;
-            document.getElementById('btnConfirmarPago').innerText = `Activar 14 Días Gratis ($0.00 Hoy)`;
+
+            const esPruebaGratis = planNombre === 'Plan Pro PyME';
+
+            if (esPruebaGratis) {
+                document.getElementById('modalSubtitulo').innerText = `Suscripción Empresarial Soporte360 — ${planNombre} (14 Días Gratis — luego $${monto}.00/mes)`;
+                document.getElementById('btnConfirmarPago').innerText = `Activar 14 Días Gratis ($0.00 Hoy)`;
+            } else {
+                document.getElementById('modalSubtitulo').innerText = `Suscripción Empresarial Soporte360 — ${planNombre} ($${monto}.00/mes)`;
+                document.getElementById('btnConfirmarPago').innerText = `Confirmar Suscripción ($${monto}.00)`;
+            }
+
             document.getElementById('checkoutModal').classList.remove('hidden');
         }
 
@@ -578,7 +587,7 @@
             activeBtn.classList.add('border-brand-cyan', 'bg-brand-cyan/10', 'text-white');
         }
 
-        // 3. Procesamiento de Pago -> Guarda Teléfono y NIT con formato en Firebase
+        // 3. Procesamiento de Pago -> Guarda en Firebase según el tipo de plan
         function procesarPago(e) {
             e.preventDefault();
             const razonSocial = document.getElementById('razonSocialInput').value;
@@ -588,19 +597,21 @@
             const numTarjetaRaw = document.getElementById('tarjetaInput').value;
             const last4 = numTarjetaRaw.replace(/\s/g, '').slice(-4) || "9010";
 
+            const esPruebaGratis = planSeleccionado === 'Plan Pro PyME';
+
             const suscripcionData = {
                 razon_social: razonSocial,
                 nit_nrc: nit,
                 telefono_contacto: telefono,
                 correo_facturacion: correo,
                 plan_contratado: `${planSeleccionado} ($${montoPlanSeleccionado}/mes)`,
-                cobro_hoy_usd: 0.00,
+                cobro_hoy_usd: esPruebaGratis ? 0.00 : montoPlanSeleccionado,
                 cuota_mensual_usd: montoPlanSeleccionado,
                 visitas_presenciales_incluidas_mes: planSeleccionado === 'Plan Pro PyME' ? 2 : (planSeleccionado === 'Plan Enterprise' ? 99 : 0),
                 copago_visita_extra_usd: 15.00,
                 metodo_pago: `${tarjetaSeleccionada} **** ${last4}`,
                 fecha_alta: new Date().toISOString().split('T')[0],
-                estado_suscripcion: "Prueba 14 Días Gratis ($0.00)"
+                estado_suscripcion: esPruebaGratis ? "Prueba 14 Días Gratis ($0.00)" : "Activa"
             };
 
             if (db) {
@@ -613,7 +624,12 @@
 
             document.getElementById('paymentForm').reset();
             closeCheckout();
-            mostrarToast("¡Prueba de 14 días activada sin costo! Nos comunicaremos al " + telefono);
+            
+            if (esPruebaGratis) {
+                mostrarToast("¡Prueba de 14 días activada sin costo! Nos comunicaremos al " + telefono);
+            } else {
+                mostrarToast("¡Suscripción confirmada! Nos comunicaremos al " + telefono);
+            }
         }
 
         // 4. Preguntas Frecuentes (FAQ)
