@@ -27,7 +27,7 @@
     <!-- FontAwesome para Íconos -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- Firebase JS SDK (Versiones Compatibles para Script HTML) -->
+    <!-- Firebase JS SDK (Versiones Compatibles) -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
@@ -173,7 +173,7 @@
             <div class="text-center max-w-3xl mx-auto mb-12">
                 <h2 class="text-xs font-bold text-brand-cyan uppercase tracking-wider mb-2">Módulo Operativo MVP</h2>
                 <h3 class="text-3xl font-black text-white">Simulador de Tickets Express (Tiempo Real)</h3>
-                <p class="text-slate-400 text-sm mt-2">Genera una alerta técnica. La incidencia se procesará y guardará en tu base de datos de Firebase.</p>
+                <p class="text-slate-400 text-sm mt-2">Prueba cómo el equipo de soporte recibe las emergencias informáticas de tu negocio en tiempo real.</p>
             </div>
 
             <div class="bg-navy-800 border border-slate-700 rounded-2xl p-6 lg:p-10 grid lg:grid-cols-12 gap-8 items-center">
@@ -197,10 +197,10 @@
                 <div class="lg:col-span-7 bg-slate-950 rounded-xl p-6 border border-slate-800 font-mono text-xs">
                     <div class="flex justify-between items-center text-slate-500 border-b border-slate-800 pb-2 mb-4">
                         <span>CONSOLA DE CONTROL DE TICKETS NOC [EN VIVO]</span>
-                        <span class="text-emerald-400 text-[10px]"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Firebase Sync</span>
+                        <span class="text-emerald-400 text-[10px]"><i class="fa-solid fa-circle-dot mr-1 animate-pulse"></i>Sistema Operativo</span>
                     </div>
                     <div id="ticketLog" class="space-y-3 min-h-[180px] max-h-[250px] overflow-y-auto">
-                        <p class="text-slate-500 italic">> Haz clic en una alerta a la izquierda para enviar el ticket a tu Firebase Realtime Database...</p>
+                        <p class="text-slate-500 italic">> Haz clic en una alerta a la izquierda para simular un ticket de soporte...</p>
                     </div>
                 </div>
             </div>
@@ -409,17 +409,17 @@
 
                 <div>
                     <label class="block text-slate-300 font-semibold mb-1">Número de Tarjeta</label>
-                    <input type="text" required placeholder="4000 1234 5678 9010" maxlength="19" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono focus:border-brand-cyan outline-none">
+                    <input type="text" id="tarjetaInput" required placeholder="4000 1234 5678 9010" maxlength="19" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono focus:border-brand-cyan outline-none">
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-slate-300 font-semibold mb-1">Vencimiento (MM/AA)</label>
-                        <input type="text" required placeholder="12/28" maxlength="5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono focus:border-brand-cyan outline-none">
+                        <input type="text" id="vencimientoInput" required placeholder="12/28" maxlength="5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono focus:border-brand-cyan outline-none">
                     </div>
                     <div>
                         <label class="block text-slate-300 font-semibold mb-1">CVV / CVC</label>
-                        <input type="password" required placeholder="123" maxlength="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono focus:border-brand-cyan outline-none">
+                        <input type="password" id="cvvInput" required placeholder="123" maxlength="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono focus:border-brand-cyan outline-none">
                     </div>
                 </div>
 
@@ -454,16 +454,16 @@
                 firebase.initializeApp(firebaseConfig);
             }
             db = firebase.database();
-            console.log("Firebase conectado exitosamente a soporte360-ab06e");
+            console.log("Conexión exitosa a la base de datos de Soporte360");
         } catch (e) {
-            console.error("Error al conectar Firebase:", e);
+            console.error("Error al inicializar la conexión:", e);
         }
 
         let planSeleccionado = "Plan Pro PyME";
         let montoPlanSeleccionado = 169;
         let tarjetaSeleccionada = "VISA";
 
-        // Toast de Notificación
+        // Toast de Notificación Comercial
         function mostrarToast(mensaje) {
             const toast = document.getElementById('toastNotification');
             document.getElementById('toastMessage').innerText = mensaje;
@@ -472,10 +472,27 @@
             setTimeout(() => {
                 toast.classList.remove('translate-y-0', 'opacity-100');
                 toast.classList.add('translate-y-[-100px]', 'opacity-0');
-            }, 3500);
+            }, 4000);
         }
 
-        // 1. Simulador de Tickets Express -> Guarda en Firebase
+        // Formateo en tiempo real para Número de Tarjeta (Espacios cada 4 dígitos)
+        document.getElementById('tarjetaInput').addEventListener('input', function(e) {
+            let digits = e.target.value.replace(/\D/g, '').substring(0, 16);
+            let formatted = digits.match(/.{1,4}/g)?.join(' ') || digits;
+            e.target.value = formatted;
+        });
+
+        // Formateo en tiempo real para Vencimiento (Pleca automática MM/AA)
+        document.getElementById('vencimientoInput').addEventListener('input', function(e) {
+            let digits = e.target.value.replace(/\D/g, '').substring(0, 4);
+            if (digits.length >= 3) {
+                e.target.value = digits.substring(0, 2) + '/' + digits.substring(2, 4);
+            } else {
+                e.target.value = digits;
+            }
+        });
+
+        // 1. Simulador de Tickets Express
         function simularTicket(incidencia) {
             const ticketData = {
                 empresa_cliente: "Distribuidora Oriental S.A. de C.V.",
@@ -489,35 +506,32 @@
                 visita_presencial_requerida: false
             };
 
-            // Guardar en Firebase Realtime Database (Ruta: /tickets_soporte)
             if (db) {
-                db.ref('tickets_soporte').push(ticketData)
-                    .then(() => console.log("Ticket guardado en Firebase"))
-                    .catch(err => console.error("Error al guardar ticket:", err));
+                db.ref('tickets_soporte').push(ticketData).catch(err => console.error(err));
             }
 
-            // Guardar respaldo local
             let localTickets = JSON.parse(localStorage.getItem('soporte360_tickets') || '[]');
             localTickets.push(ticketData);
             localStorage.setItem('soporte360_tickets', JSON.stringify(localTickets));
 
-            // Renderizar en el log en vivo de la pantalla
             const log = document.getElementById('ticketLog');
             const fecha = new Date().toLocaleTimeString();
             log.innerHTML = `
                 <div class="p-3 bg-blue-950/40 border border-blue-500/30 rounded-lg text-brand-cyan animate-pulse">
-                    <div>[${fecha}] ALERTA GENERADA: "${incidencia}"</div>
-                    <div class="text-slate-400 text-[10px] mt-1">SLA: &lt; 15 min | Asignado: CTO (Samuel Flores) | Guardado en Firebase</div>
+                    <div>[${fecha}] ALERTA RECIBIDA: "${incidencia}"</div>
+                    <div class="text-slate-400 text-[10px] mt-1">SLA: &lt; 15 min | Asignado: CTO (Samuel Flores) | Notificado a la central NOC</div>
                 </div>
             ` + log.innerHTML;
 
-            mostrarToast("Ticket registrado en Firebase con éxito");
+            mostrarToast("Ticket registrado en el Centro de Monitoreo (NOC)");
         }
 
-        // 2. Funciones de Modal & Checkout
+        // 2. Funciones de Modal & Checkout (Resetea formulario al abrir)
         function openCheckout(planNombre, monto) {
             planSeleccionado = planNombre;
             montoPlanSeleccionado = monto;
+            document.getElementById('paymentForm').reset();
+            selectCard('visa');
             document.getElementById('modalSubtitulo').innerText = `Suscripción Empresarial Soporte360 — ${planNombre} ($${monto}.00/mes)`;
             document.getElementById('btnConfirmarPago').innerText = `Confirmar Suscripción ($${monto})`;
             document.getElementById('checkoutModal').classList.remove('hidden');
@@ -538,12 +552,14 @@
             activeBtn.classList.add('border-brand-cyan', 'bg-brand-cyan/10', 'text-white');
         }
 
-        // 3. Procesamiento de Pago -> Guarda en Firebase
+        // 3. Procesamiento de Pago -> Limpia datos al completar
         function procesarPago(e) {
             e.preventDefault();
             const razonSocial = document.getElementById('razonSocialInput').value;
             const nit = document.getElementById('nitInput').value;
             const correo = document.getElementById('correoInput').value;
+            const numTarjetaRaw = document.getElementById('tarjetaInput').value;
+            const last4 = numTarjetaRaw.replace(/\s/g, '').slice(-4) || "9010";
 
             const suscripcionData = {
                 razon_social: razonSocial,
@@ -553,25 +569,22 @@
                 cuota_mensual_usd: montoPlanSeleccionado,
                 visitas_presenciales_incluidas_mes: planSeleccionado === 'Plan Pro PyME' ? 2 : (planSeleccionado === 'Plan Enterprise' ? 99 : 0),
                 copago_visita_extra_usd: 15.00,
-                metodo_pago: `${tarjetaSeleccionada} **** 9010`,
+                metodo_pago: `${tarjetaSeleccionada} **** ${last4}`,
                 fecha_alta: new Date().toISOString().split('T')[0],
                 estado_suscripcion: "Activa (Prueba 14 dias gratis)"
             };
 
-            // Guardar en Firebase Realtime Database (Ruta: /suscripciones_b2b)
             if (db) {
-                db.ref('suscripciones_b2b').push(suscripcionData)
-                    .then(() => console.log("Suscripción guardada en Firebase"))
-                    .catch(err => console.error("Error al guardar suscripción:", err));
+                db.ref('suscripciones_b2b').push(suscripcionData).catch(err => console.error(err));
             }
 
-            // Guardar respaldo local
             let localSub = JSON.parse(localStorage.getItem('soporte360_suscripciones') || '[]');
             localSub.push(suscripcionData);
             localStorage.setItem('soporte360_suscripciones', JSON.stringify(localSub));
 
+            document.getElementById('paymentForm').reset();
             closeCheckout();
-            mostrarToast("¡Suscripción confirmada! Datos guardados en Firebase");
+            mostrarToast("¡Suscripción confirmada! Un especialista se pondrá en contacto contigo.");
         }
 
         // 4. Preguntas Frecuentes (FAQ)
@@ -579,7 +592,7 @@
             { q: "¿Qué incluye el Plan Pro PyME de $169 al mes?", a: "Incluye monitoreo automatizado 24/7 de hasta 10 equipos, soporte remoto ilimitado (<15 min SLA), 2 visitas presenciales de emergencia gratis al mes en San Miguel y mantenimiento preventivo." },
             { q: "¿Qué sucede si excedemos las 2 visitas presenciales gratis al mes?", a: "Para mantener accesible la cuota mensual del servicio, a partir de la 3.ª visita presencial en el mes se aplica un copago de $15.00 por visita para cubrir la movilidad técnica." },
             { q: "¿En cuánto tiempo atienden una emergencia crítica?", a: "Nuestra respuesta remota está garantizada por contrato (SLA) en menos de 15 minutos. Si se requiere visita presencial en la zona urbana de San Miguel, un técnico llega en menos de 30 minutos." },
-            { q: "¿Nuestros datos e información confidencial están seguros?", a: "Totalmente. Operamos bajo estrictas normas de confidencialidad y cifrado digital de datos sin manipular archivos sensibles del cliente." },
+            { q: "¿Nuestros datos e información confidencial están seguros?", a: "Totalmente. Operamos bajo strictly normas de confidencialidad y cifrado digital de datos sin manipular archivos sensibles del cliente." },
             { q: "¿Necesitamos comprar servidores o hardware costoso?", a: "No. Soporte360 utiliza su propio Centro de Monitoreo (NOC). Solo instalamos un agente ligero de monitoreo RMM en tus computadoras existentes." },
             { q: "¿Existe alguna cláusula de permanencia obligatoria?", a: "Ninguna. La suscripción opera mes a mes y puedes cancelarla en cualquier momento sin costo alguno." },
             { q: "¿Brindan soporte durante los fines de semana?", a: "Sí. Nuestro sistema RMM vigila la red 24/7 y mantenemos equipo técnico de guardia para incidencias urgentes." },
