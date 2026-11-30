@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soporte360 | Panel de Control NOC & Administración</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#0f172a',
+                            900: '#0b0f19',
+                        },
+                        brand: {
+                            blue: '#2563eb',
+                            cyan: '#06b6d4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome para Íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase JS SDK (Versiones Compatibles) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        .bg-grid {
+            background-image: radial-gradient(rgba(37, 99, 235, 0.15) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-navy-900 text-slate-100 font-sans antialiased selection:bg-brand-blue selection:text-white min-h-screen">
+
+    <!-- MODAL DE ACCESO / AUTENTICACIÓN POR PIN -->
+    <div id="loginOverlay" class="fixed inset-0 z-50 bg-navy-900/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-navy-800 border border-slate-700 rounded-3xl max-w-md w-full p-8 text-center space-y-6 shadow-2xl">
+            <div class="w-16 h-16 bg-gradient-to-tr from-brand-blue to-brand-cyan rounded-2xl flex items-center justify-center font-bold text-2xl mx-auto shadow-lg shadow-blue-500/20">
+                360
+            </div>
+            <div>
+                <h2 class="text-2xl font-black text-white">Panel Administrativo NOC</h2>
+                <p class="text-slate-400 text-xs mt-1">Ingrese la clave de seguridad para consultar la base de datos</p>
+            </div>
+            <form onsubmit="validarAcceso(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="pinInput" placeholder="Clave de Acceso" required maxlength="15" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-center text-white text-lg tracking-widest focus:border-brand-cyan outline-none">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-brand-blue to-brand-cyan hover:opacity-90 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-blue-600/30 text-sm">
+                    Ingresar a la Consola
+                </button>
+            </form>
+            <p id="loginError" class="text-red-400 text-xs hidden">Clave incorrecta. Intente de nuevo.</p>
+        </div>
+    </div>
+
+    <!-- CONTENIDO DEL DASHBOARD -->
+    <div id="adminDashboard" class="hidden">
+        <!-- NAVEGACIÓN SUPERIOR -->
+        <nav class="bg-navy-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 bg-gradient-to-tr from-brand-blue to-brand-cyan rounded-xl flex items-center justify-center font-bold text-lg shadow-lg shadow-blue-500/20">
+                        360
+                    </div>
+                    <div>
+                        <span class="text-xl font-black text-white">Soporte<span class="text-brand-cyan">360</span></span>
+                        <span class="text-[10px] bg-blue-500/10 text-brand-cyan border border-blue-500/20 px-2 py-0.5 rounded-full ml-2">Console NOC</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="cargarDatos()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-2 rounded-xl transition">
+                        <i class="fa-solid fa-rotate mr-1"></i> Actualizar
+                    </button>
+                    <button onclick="cerrarSesion()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-semibold px-4 py-2 rounded-xl transition">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Salir
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTAINER -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            
+            <!-- TARJETAS DE MÉTRICAS (KPIs) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-navy-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-xs font-medium">Clientes Suscritos</p>
+                        <h3 id="kpiClientes" class="text-2xl font-black text-white font-mono mt-1">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-500/10 text-brand-cyan rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-building-user"></i>
+                    </div>
+                </div>
+
+                <div class="bg-navy-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-xs font-medium">Ingreso Recurrente (MRR)</p>
+                        <h3 id="kpiMRR" class="text-2xl font-black text-emerald-400 font-mono mt-1">$0.00</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                    </div>
+                </div>
+
+                <div class="bg-navy-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-xs font-medium">Tickets Registrados</p>
+                        <h3 id="kpiTickets" class="text-2xl font-black text-white font-mono mt-1">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-amber-500/10 text-amber-400 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                </div>
+
+                <div class="bg-navy-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-xs font-medium">Cumplimiento SLA</p>
+                        <h3 class="text-2xl font-black text-brand-cyan font-mono mt-1">100%</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-cyan-500/10 text-brand-cyan rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 1: TABLA DE SUSCRIPCIONES B2B -->
+            <section class="bg-navy-800 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="p-6 border-b border-slate-800 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center">
+                            <i class="fa-solid fa-file-contract text-brand-cyan mr-2"></i> Registro de Suscripciones B2B
+                        </h3>
+                        <p class="text-slate-400 text-xs">Clientes activos y planes contratados registrados desde el checkout</p>
+                    </div>
+                    <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
+                        <i class="fa-solid fa-database mr-1"></i> Tabla: suscripciones_b2b
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-900 text-slate-400 uppercase font-mono text-[11px] border-b border-slate-800">
+                            <tr>
+                                <th class="py-3 px-4">Fecha Alta</th>
+                                <th class="py-3 px-4">Razón Social</th>
+                                <th class="py-3 px-4">NIT / NRC</th>
+                                <th class="py-3 px-4">Teléfono</th>
+                                <th class="py-3 px-4">Correo Facturación</th>
+                                <th class="py-3 px-4">Plan Contratado</th>
+                                <th class="py-3 px-4">Cuota</th>
+                                <th class="py-3 px-4">Método Pago</th>
+                                <th class="py-3 px-4">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaSuscripcionesBody" class="divide-y divide-slate-800 font-mono">
+                            <tr>
+                                <td colspan="9" class="py-8 text-center text-slate-500 italic">Cargando registros de suscripciones...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: TABLA DE TICKETS DE SOPORTE -->
+            <section class="bg-navy-800 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="p-6 border-b border-slate-800 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center">
+                            <i class="fa-solid fa-ticket text-brand-cyan mr-2"></i> Control de Tickets e Incidentes NOC
+                        </h3>
+                        <p class="text-slate-400 text-xs">Alertas de soporte generadas por clientes en tiempo real</p>
+                    </div>
+                    <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
+                        <i class="fa-solid fa-database mr-1"></i> Tabla: tickets_soporte
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-900 text-slate-400 uppercase font-mono text-[11px] border-b border-slate-800">
+                            <tr>
+                                <th class="py-3 px-4">Fecha / Hora</th>
+                                <th class="py-3 px-4">Empresa</th>
+                                <th class="py-3 px-4">Incidencia Reportada</th>
+                                <th class="py-3 px-4">Categoría</th>
+                                <th class="py-3 px-4">Prioridad</th>
+                                <th class="py-3 px-4">Asignado A</th>
+                                <th class="py-3 px-4">SLA</th>
+                                <th class="py-3 px-4">Estado</th>
+                                <th class="py-3 px-4">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaTicketsBody" class="divide-y divide-slate-800 font-mono">
+                            <tr>
+                                <td colspan="9" class="py-8 text-center text-slate-500 italic">Cargando tickets de soporte...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- SCRIPT DE CONEXIÓN Y RENDERIZADO -->
+    <script>
+        // Configuración de tu proyecto real de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyA9xyJRVus6B63GdVX7UTJj3N45ElZmlD0",
+            authDomain: "soporte360-ab06e.firebaseapp.com",
+            databaseURL: "https://soporte360-ab06e-default-rtdb.firebaseio.com",
+            projectId: "soporte360-ab06e",
+            storageBucket: "soporte360-ab06e.firebasestorage.app",
+            messagingSenderId: "1085976220962",
+            appId: "1:1085976220962:web:f4dcf685123c1dafc4c17b",
+            measurementId: "G-T1XE1CPVNX"
+        };
+
+        // Inicializar Firebase Realtime Database
+        let db = null;
+        try {
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+            db = firebase.database();
+        } catch (e) {
+            console.error("Error al conectar Firebase:", e);
+        }
+
+        const PIN_ADMIN = "3602026"; // Clave de acceso por defecto
+
+        // Validar Clave
+        function validarAcceso(e) {
+            e.preventDefault();
+            const input = document.getElementById('pinInput').value;
+            if (input === PIN_ADMIN) {
+                sessionStorage.setItem('soporte360_auth', 'true');
+                mostrarDashboard();
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        function cerrarSesion() {
+            sessionStorage.removeItem('soporte360_auth');
+            location.reload();
+        }
+
+        function mostrarDashboard() {
+            document.getElementById('loginOverlay').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            cargarDatos();
+        }
+
+        // Verificar sesión activa
+        if (sessionStorage.getItem('soporte360_auth') === 'true') {
+            mostrarDashboard();
+        }
+
+        // Cargar Datos en Tiempo Real desde Firebase
+        function cargarDatos() {
+            if (!db) return;
+
+            // 1. Cargar Suscripciones
+            db.ref('suscripciones_b2b').on('value', (snapshot) => {
+                const data = snapshot.val();
+                const tbody = document.getElementById('tablaSuscripcionesBody');
+                tbody.innerHTML = '';
+
+                if (!data) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-500 italic">No hay suscripciones registradas aún.</td></tr>`;
+                    document.getElementById('kpiClientes').innerText = '0';
+                    document.getElementById('kpiMRR').innerText = '$0.00';
+                    return;
+                }
+
+                let totalClientes = 0;
+                let totalMRR = 0;
+
+                Object.keys(data).forEach(key => {
+                    const sub = data[key];
+                    totalClientes++;
+                    totalMRR += parseFloat(sub.cuota_mensual_usd || 0);
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-800/50 transition">
+                            <td class="py-3 px-4 text-slate-400">${sub.fecha_alta || 'N/A'}</td>
+                            <td class="py-3 px-4 font-bold text-white">${sub.razon_social || 'N/A'}</td>
+                            <td class="py-3 px-4 text-slate-300">${sub.nit_nrc || 'N/A'}</td>
+                            <td class="py-3 px-4 text-brand-cyan">${sub.telefono_contacto || 'N/A'}</td>
+                            <td class="py-3 px-4 text-slate-300">${sub.correo_facturacion || 'N/A'}</td>
+                            <td class="py-3 px-4"><span class="bg-blue-500/10 text-brand-cyan px-2 py-0.5 rounded border border-blue-500/20">${sub.plan_contratado}</span></td>
+                            <td class="py-3 px-4 font-bold text-emerald-400">$${sub.cuota_mensual_usd}.00</td>
+                            <td class="py-3 px-4 text-slate-400">${sub.metodo_pago}</td>
+                            <td class="py-3 px-4"><span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 text-[10px]">Activo</span></td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById('kpiClientes').innerText = totalClientes;
+                document.getElementById('kpiMRR').innerText = `$${totalMRR.toFixed(2)}`;
+            });
+
+            // 2. Cargar Tickets
+            db.ref('tickets_soporte').on('value', (snapshot) => {
+                const data = snapshot.val();
+                const tbody = document.getElementById('tablaTicketsBody');
+                tbody.innerHTML = '';
+
+                if (!data) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-500 italic">No hay tickets reportados.</td></tr>`;
+                    document.getElementById('kpiTickets').innerText = '0';
+                    return;
+                }
+
+                let totalTickets = 0;
+
+                Object.keys(data).forEach(key => {
+                    const t = data[key];
+                    totalTickets++;
+                    const fecha = t.timestamp_creacion ? new Date(t.timestamp_creacion).toLocaleString() : 'N/A';
+                    const estadoColor = t.estado === 'Resuelto' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-800/50 transition">
+                            <td class="py-3 px-4 text-slate-400">${fecha}</td>
+                            <td class="py-3 px-4 font-bold text-white">${t.empresa_cliente || 'N/A'}</td>
+                            <td class="py-3 px-4 text-brand-cyan">${t.incidencia}</td>
+                            <td class="py-3 px-4 text-slate-300">${t.categoria}</td>
+                            <td class="py-3 px-4"><span class="bg-red-500/10 text-red-400 px-2 py-0.5 rounded border border-red-500/20">${t.prioridad}</span></td>
+                            <td class="py-3 px-4 text-slate-300">${t.asignado_a}</td>
+                            <td class="py-3 px-4 text-slate-400">${t.sla_remoto_limite_minutos} min</td>
+                            <td class="py-3 px-4"><span class="${estadoColor} px-2 py-0.5 rounded border text-[10px]">${t.estado}</span></td>
+                            <td class="py-3 px-4">
+                                ${t.estado !== 'Resuelto' ? `
+                                    <button onclick="marcarResuelto('${key}')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-2.5 py-1 rounded transition text-[10px]">
+                                        Marcar Resuelto
+                                    </button>
+                                ` : '<span class="text-slate-500 text-[10px]"><i class="fa-solid fa-check-double text-emerald-400"></i> Completado</span>'}
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById('kpiTickets').innerText = totalTickets;
+            });
+        }
+
+        // Cambiar estado de Ticket a Resuelto
+        function marcarResuelto(key) {
+            if (db) {
+                db.ref(`tickets_soporte/${key}`).update({
+                    estado: 'Resuelto'
+                });
+            }
+        }
+    </script>
+</body>
+</html>
