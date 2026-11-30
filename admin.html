@@ -292,9 +292,12 @@
                     totalClientes++;
                     totalMRR += parseFloat(sub.cuota_mensual_usd || 0);
 
-                    const estadoBadge = sub.estado_suscripcion && sub.estado_suscripcion.includes('Activa') && !sub.estado_suscripcion.includes('Prueba')
-                        ? '<span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 text-[10px]">Activo</span>'
+                    const esActiva = sub.estado_suscripcion === 'Activa' || (sub.estado_suscripcion && sub.estado_suscripcion.includes('Activa') && !sub.estado_suscripcion.includes('Prueba'));
+                    const estadoBadge = esActiva
+                        ? '<span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 text-[10px]">Activa</span>'
                         : `<span class="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded border border-amber-500/20 text-[10px]">${sub.estado_suscripcion || 'Prueba 14 Días Gratis ($0.00)'}</span>`;
+
+                    const cobroHoy = parseFloat(sub.cobro_hoy_usd !== undefined ? sub.cobro_hoy_usd : 0).toFixed(2);
 
                     tbody.innerHTML += `
                         <tr class="hover:bg-slate-800/50 transition">
@@ -304,7 +307,7 @@
                             <td class="py-3 px-4 text-brand-cyan">${sub.telefono_contacto || 'N/A'}</td>
                             <td class="py-3 px-4 text-slate-300">${sub.correo_facturacion || 'N/A'}</td>
                             <td class="py-3 px-4"><span class="bg-blue-500/10 text-brand-cyan px-2 py-0.5 rounded border border-blue-500/20">${sub.plan_contratado}</span></td>
-                            <td class="py-3 px-4 font-bold text-emerald-400">$0.00 <span class="text-[10px] text-slate-400">($${sub.cuota_mensual_usd}/mes)</span></td>
+                            <td class="py-3 px-4 font-bold text-emerald-400">$${cobroHoy} <span class="text-[10px] text-slate-400">($${sub.cuota_mensual_usd}/mes)</span></td>
                             <td class="py-3 px-4 text-slate-400">${sub.metodo_pago}</td>
                             <td class="py-3 px-4">${estadoBadge}</td>
                         </tr>
