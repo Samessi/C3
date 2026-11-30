@@ -373,7 +373,7 @@
             </button>
 
             <h3 class="text-2xl font-black text-white mb-1">Pasarela de Pago Segura B2B</h3>
-            <p id="modalSubtitulo" class="text-brand-cyan text-xs font-semibold mb-6">Suscripción Empresarial Soporte360 — Plan Pro PyME ($169.00/mes)</p>
+            <p id="modalSubtitulo" class="text-brand-cyan text-xs font-semibold mb-6">Suscripción Empresarial Soporte360 — Plan Pro PyME (14 Días Gratis — luego $169.00/mes)</p>
 
             <form id="paymentForm" onsubmit="procesarPago(event)" class="space-y-4 text-xs">
                 <div>
@@ -431,7 +431,7 @@
                 <div class="pt-4 border-t border-slate-700/60 flex items-center justify-between">
                     <span class="text-slate-400"><i class="fa-solid fa-lock text-emerald-400 mr-1"></i> Cifrado SSL 256-bit</span>
                     <button type="submit" id="btnConfirmarPago" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-6 py-3 rounded-xl transition">
-                        Confirmar Suscripción ($169)
+                        Activar 14 Días Gratis ($0.00 Hoy)
                     </button>
                 </div>
             </form>
@@ -558,8 +558,8 @@
             montoPlanSeleccionado = monto;
             document.getElementById('paymentForm').reset();
             selectCard('visa');
-            document.getElementById('modalSubtitulo').innerText = `Suscripción Empresarial Soporte360 — ${planNombre} ($${monto}.00/mes)`;
-            document.getElementById('btnConfirmarPago').innerText = `Confirmar Suscripción ($${monto})`;
+            document.getElementById('modalSubtitulo').innerText = `Suscripción Empresarial Soporte360 — ${planNombre} (14 Días Gratis — luego $${monto}.00/mes)`;
+            document.getElementById('btnConfirmarPago').innerText = `Activar 14 Días Gratis ($0.00 Hoy)`;
             document.getElementById('checkoutModal').classList.remove('hidden');
         }
 
@@ -594,12 +594,13 @@
                 telefono_contacto: telefono,
                 correo_facturacion: correo,
                 plan_contratado: `${planSeleccionado} ($${montoPlanSeleccionado}/mes)`,
+                cobro_hoy_usd: 0.00,
                 cuota_mensual_usd: montoPlanSeleccionado,
                 visitas_presenciales_incluidas_mes: planSeleccionado === 'Plan Pro PyME' ? 2 : (planSeleccionado === 'Plan Enterprise' ? 99 : 0),
                 copago_visita_extra_usd: 15.00,
                 metodo_pago: `${tarjetaSeleccionada} **** ${last4}`,
                 fecha_alta: new Date().toISOString().split('T')[0],
-                estado_suscripcion: "Activa (Prueba 14 dias gratis)"
+                estado_suscripcion: "Prueba 14 Días Gratis ($0.00)"
             };
 
             if (db) {
@@ -612,7 +613,7 @@
 
             document.getElementById('paymentForm').reset();
             closeCheckout();
-            mostrarToast("¡Suscripción confirmada! Un especialista se pondrá en contacto al teléfono " + telefono);
+            mostrarToast("¡Prueba de 14 días activada sin costo! Nos comunicaremos al " + telefono);
         }
 
         // 4. Preguntas Frecuentes (FAQ)
