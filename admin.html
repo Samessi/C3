@@ -91,45 +91,41 @@
         <!-- MAIN CONTAINER -->
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
             
-            <!-- TARJETAS DE MÉTRICAS (KPIs) -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <!-- TARJETAS DE MÉTRICAS (3 KPIs OPERATIVOS NOC - SECCIÓN 1.3) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- KPI 1: Tiempo de Respuesta SLA -->
                 <div class="bg-navy-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
                     <div>
-                        <p class="text-slate-400 text-xs font-medium">Clientes Suscritos</p>
-                        <h3 id="kpiClientes" class="text-2xl font-black text-white font-mono mt-1">0</h3>
-                    </div>
-                    <div class="w-12 h-12 bg-blue-500/10 text-brand-cyan rounded-xl flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-building-user"></i>
-                    </div>
-                </div>
-
-                <div class="bg-navy-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                    <div>
-                        <p class="text-slate-400 text-xs font-medium">Ingreso Recurrente (MRR)</p>
-                        <h3 id="kpiMRR" class="text-2xl font-black text-emerald-400 font-mono mt-1">$0.00</h3>
-                    </div>
-                    <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-sack-dollar"></i>
-                    </div>
-                </div>
-
-                <div class="bg-navy-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                    <div>
-                        <p class="text-slate-400 text-xs font-medium">Tickets Registrados</p>
-                        <h3 id="kpiTickets" class="text-2xl font-black text-white font-mono mt-1">0</h3>
-                    </div>
-                    <div class="w-12 h-12 bg-amber-500/10 text-amber-400 rounded-xl flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-headset"></i>
-                    </div>
-                </div>
-
-                <div class="bg-navy-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                    <div>
-                        <p class="text-slate-400 text-xs font-medium">Cumplimiento SLA</p>
-                        <h3 class="text-2xl font-black text-brand-cyan font-mono mt-1">100%</h3>
+                        <p class="text-slate-400 text-xs font-medium">Tiempo de Respuesta SLA</p>
+                        <h3 id="kpiSLA" class="text-2xl font-black text-brand-cyan font-mono mt-1">&lt; 15 min</h3>
+                        <p class="text-[10px] text-slate-500 mt-1">Garantía: &lt;15 min Remoto / &lt;30 min Presencial</p>
                     </div>
                     <div class="w-12 h-12 bg-cyan-500/10 text-brand-cyan rounded-xl flex items-center justify-center text-xl">
                         <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Tasa de Resolución de Incidencias en Remoto -->
+                <div class="bg-navy-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-xs font-medium">Resolución en Remoto</p>
+                        <h3 id="kpiTasaRemota" class="text-2xl font-black text-emerald-400 font-mono mt-1">100%</h3>
+                        <p class="text-[10px] text-slate-500 mt-1">Meta: ≥ 80% (Optimización de costos)</p>
+                    </div>
+                    <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Control y Cumplimiento de Visitas Presenciales -->
+                <div class="bg-navy-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-xs font-medium">Visitas Presenciales / Copagos</p>
+                        <h3 id="kpiVisitas" class="text-2xl font-black text-amber-400 font-mono mt-1">0 Visitas</h3>
+                        <p class="text-[10px] text-slate-500 mt-1">2 Incluidas/mes — Copago $15.00 desde 3.ª</p>
+                    </div>
+                    <div class="w-12 h-12 bg-amber-500/10 text-amber-400 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-truck-fast"></i>
                     </div>
                 </div>
             </div>
@@ -271,7 +267,7 @@
         function cargarDatos() {
             if (!db) return;
 
-            // 1. Cargar Suscripciones
+            // 1. Cargar Suscripciones B2B
             db.ref('suscripciones_b2b').on('value', (snapshot) => {
                 const data = snapshot.val();
                 const tbody = document.getElementById('tablaSuscripcionesBody');
@@ -279,19 +275,11 @@
 
                 if (!data) {
                     tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-500 italic">No hay suscripciones registradas aún.</td></tr>`;
-                    document.getElementById('kpiClientes').innerText = '0';
-                    document.getElementById('kpiMRR').innerText = '$0.00';
                     return;
                 }
 
-                let totalClientes = 0;
-                let totalMRR = 0;
-
                 Object.keys(data).forEach(key => {
                     const sub = data[key];
-                    totalClientes++;
-                    totalMRR += parseFloat(sub.cuota_mensual_usd || 0);
-
                     const esActiva = sub.estado_suscripcion === 'Activa' || (sub.estado_suscripcion && sub.estado_suscripcion.includes('Activa') && !sub.estado_suscripcion.includes('Prueba'));
                     const estadoBadge = esActiva
                         ? '<span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 text-[10px]">Activa</span>'
@@ -313,12 +301,9 @@
                         </tr>
                     `;
                 });
-
-                document.getElementById('kpiClientes').innerText = totalClientes;
-                document.getElementById('kpiMRR').innerText = `$${totalMRR.toFixed(2)}`;
             });
 
-            // 2. Cargar Tickets
+            // 2. Cargar Tickets y Calcular KPIs Operativos NOC (Sección 1.3)
             db.ref('tickets_soporte').on('value', (snapshot) => {
                 const data = snapshot.val();
                 const tbody = document.getElementById('tablaTicketsBody');
@@ -326,15 +311,26 @@
 
                 if (!data) {
                     tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-500 italic">No hay tickets reportados.</td></tr>`;
-                    document.getElementById('kpiTickets').innerText = '0';
+                    document.getElementById('kpiSLA').innerText = '< 15 min';
+                    document.getElementById('kpiTasaRemota').innerText = '100%';
+                    document.getElementById('kpiVisitas').innerText = '0 Visitas';
                     return;
                 }
 
                 let totalTickets = 0;
+                let ticketsRemotos = 0;
+                let visitasPresenciales = 0;
 
                 Object.keys(data).forEach(key => {
                     const t = data[key];
                     totalTickets++;
+
+                    if (t.visita_presencial_requerida) {
+                        visitasPresenciales++;
+                    } else {
+                        ticketsRemotos++;
+                    }
+
                     const fecha = t.timestamp_creacion ? new Date(t.timestamp_creacion).toLocaleString() : 'N/A';
                     const estadoColor = t.estado === 'Resuelto' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/20';
 
@@ -359,7 +355,10 @@
                     `;
                 });
 
-                document.getElementById('kpiTickets').innerText = totalTickets;
+                // Cálculo dinámico de KPIs Operativos NOC
+                const porcentajeRemoto = totalTickets > 0 ? ((ticketsRemotos / totalTickets) * 100).toFixed(0) : 100;
+                document.getElementById('kpiTasaRemota').innerText = `${porcentajeRemoto}%`;
+                document.getElementById('kpiVisitas').innerText = `${visitasPresenciales} Visitas`;
             });
         }
 
