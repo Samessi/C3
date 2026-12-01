@@ -47,6 +47,28 @@
         <span id="toastMessage">Operación realizada con éxito</span>
     </div>
 
+    <!-- BANNER DE PRIVACIDAD, COOKIES Y TÉRMINOS (ESTÁNDAR DE PROTECCIÓN WEB) -->
+    <div id="cookiesBanner" class="fixed bottom-0 inset-x-0 z-50 bg-navy-800/95 backdrop-blur-md border-t border-slate-700 p-4 shadow-2xl transition-all duration-500 transform translate-y-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300">
+            <div class="flex items-start space-x-3">
+                <i class="fa-solid fa-shield-halved text-brand-cyan text-xl mt-0.5"></i>
+                <p class="leading-relaxed">
+                    Utilizamos cookies y protocolos de privacidad para proteger la información de tu Mipyme y brindarte la mejor experiencia operativa en San Miguel. Al navegar en este sitio, aceptas nuestra 
+                    <button onclick="openModal('privacidadModal')" class="text-brand-cyan underline hover:text-white font-semibold">Política de Privacidad</button> y nuestros 
+                    <button onclick="openModal('terminosModal')" class="text-brand-cyan underline hover:text-white font-semibold">Términos y Condiciones</button>.
+                </p>
+            </div>
+            <div class="flex items-center space-x-3 w-full sm:w-auto shrink-0">
+                <button onclick="openModal('terminosModal')" class="w-1/2 sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2.5 rounded-xl border border-slate-700 transition">
+                    Ver Términos
+                </button>
+                <button onclick="aceptarCookies()" class="w-1/2 sm:w-auto bg-gradient-to-r from-brand-blue to-brand-cyan hover:opacity-90 text-white font-bold px-5 py-2.5 rounded-xl transition shadow-lg shadow-blue-600/20">
+                    Aceptar y Continuar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- NAVEGACIÓN -->
     <nav class="sticky top-0 z-40 bg-navy-900/90 backdrop-blur border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -61,6 +83,7 @@
                 <a href="#como-funciona" class="hover:text-brand-cyan transition">¿Cómo Funciona?</a>
                 <a href="#precios" class="hover:text-brand-cyan transition">Planes</a>
                 <a href="#faq" class="hover:text-brand-cyan transition">FAQ</a>
+                <a href="#contacto" class="hover:text-brand-cyan transition">Contacto</a>
             </div>
             <div>
                 <button onclick="openCheckout('Plan Pro PyME', 169)" class="bg-gradient-to-r from-brand-blue to-brand-cyan hover:opacity-90 text-white font-bold px-6 py-2.5 rounded-xl transition shadow-lg shadow-blue-600/30">
@@ -302,6 +325,11 @@
                     </button>
                 </div>
             </div>
+
+            <!-- NOTA TRIBUTARIA Y EMISIÓN DE DTE -->
+            <p class="text-center text-slate-400 text-xs mt-8">
+                Precios expresados en USD (Precios netos). Emisión de Comprobante de Crédito Fiscal (CCF) y Factura Electrónica (DTE) disponible para todos los planes.
+            </p>
         </div>
     </section>
 
@@ -345,7 +373,56 @@
         </div>
     </section>
 
-    <!-- 8. GARANTÍA Y CTA FINAL -->
+    <!-- 8. SECCIÓN DE CONTACTO INFORMACIÓN CORPORATIVA -->
+    <section id="contacto" class="py-20 bg-navy-800/50 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-xs font-bold text-brand-cyan uppercase tracking-wider mb-2">Atención Directa</h2>
+                <h3 class="text-3xl font-black text-white">Contáctanos en San Miguel</h3>
+                <p class="text-slate-400 text-sm mt-2">Estamos listos para atender a tu Mipyme de forma remota o presencial.</p>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-6">
+                <div class="bg-navy-800 border border-slate-700 p-6 rounded-2xl text-center space-y-3">
+                    <div class="w-12 h-12 bg-brand-blue/10 text-brand-cyan rounded-xl flex items-center justify-center text-xl mx-auto">
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                    <h4 class="text-white font-bold text-sm">Teléfono Fijo</h4>
+                    <p class="text-slate-400 text-xs font-mono">2667-2526</p>
+                    <a href="tel:26672526" class="inline-block text-brand-cyan hover:underline text-xs font-semibold">Llamar ahora &rarr;</a>
+                </div>
+
+                <div class="bg-navy-800 border border-slate-700 p-6 rounded-2xl text-center space-y-3">
+                    <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center text-xl mx-auto">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <h4 class="text-white font-bold text-sm">WhatsApp Soporte</h4>
+                    <p class="text-slate-400 text-xs font-mono">+503 2667-2526</p>
+                    <a href="https://wa.me/50326672526" target="_blank" class="inline-block text-emerald-400 hover:underline text-xs font-semibold">Enviar mensaje &rarr;</a>
+                </div>
+
+                <div class="bg-navy-800 border border-slate-700 p-6 rounded-2xl text-center space-y-3">
+                    <div class="w-12 h-12 bg-cyan-500/10 text-brand-cyan rounded-xl flex items-center justify-center text-xl mx-auto">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <h4 class="text-white font-bold text-sm">Correo Electrónico</h4>
+                    <p class="text-slate-400 text-xs font-mono">soporte360@gmail.com</p>
+                    <a href="mailto:soporte360@gmail.com" class="inline-block text-brand-cyan hover:underline text-xs font-semibold">Escribir correo &rarr;</a>
+                </div>
+
+                <div class="bg-navy-800 border border-slate-700 p-6 rounded-2xl text-center space-y-3">
+                    <div class="w-12 h-12 bg-blue-500/10 text-brand-blue rounded-xl flex items-center justify-center text-xl mx-auto">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <h4 class="text-white font-bold text-sm">Ubicación y Cobertura</h4>
+                    <p class="text-slate-400 text-xs">San Miguel, El Salvador</p>
+                    <span class="inline-block text-slate-500 text-[11px]">Monitoreo NOC 24/7</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. GARANTÍA Y CTA FINAL -->
     <section class="py-20 bg-gradient-to-r from-blue-900/40 to-navy-900 border-t border-slate-800">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <h3 class="text-3xl sm:text-4xl font-black text-white">Prueba Soporte360 por 14 días sin ningún riesgo</h3>
@@ -360,12 +437,35 @@
         </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer class="bg-slate-950 border-t border-slate-800 py-8 text-center text-xs text-slate-500">
-        <p>© 2026 Soporte360 S.A.S. — Todos los derechos reservados.</p>
+    <!-- FOOTER CORPORATIVO Y ENLACES LEGALES -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-12 text-slate-400 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-slate-800 pb-8">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 bg-gradient-to-tr from-brand-blue to-brand-cyan rounded-xl flex items-center justify-center font-bold text-lg text-white shadow-lg shadow-blue-500/20">
+                        360
+                    </div>
+                    <span class="text-xl font-black tracking-tight text-white">Soporte<span class="text-brand-cyan">360</span></span>
+                </div>
+                <div class="flex flex-wrap justify-center gap-6 font-medium text-slate-300">
+                    <button onclick="openModal('privacidadModal')" class="hover:text-brand-cyan transition">Política de Privacidad</button>
+                    <span>·</span>
+                    <button onclick="openModal('terminosModal')" class="hover:text-brand-cyan transition">Términos y Condiciones</button>
+                    <span>·</span>
+                    <a href="#contacto" class="hover:text-brand-cyan transition">Contacto</a>
+                    <span>·</span>
+                    <a href="admin.html" class="hover:text-brand-cyan transition"><i class="fa-solid fa-lock text-brand-cyan mr-1"></i> Console NOC</a>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between text-center md:text-left gap-4 text-slate-500">
+                <p>© 2026 Soporte360 (en proceso de constitución como S.A.S.) — Todos los derechos reservados.</p>
+                <p>San Miguel, El Salvador · Tel: 2667-2526 · Email: soporte360@gmail.com</p>
+            </div>
+        </div>
     </footer>
 
-    <!-- MODAL DE CHECKOUT / PÁGINA DE PAGO B2B -->
+    <!-- MODAL DE CHECKOUT / PÁGINA DE PAGO B2B CON CASILLA LEGAL Y AVISO ACADÉMICO -->
     <div id="checkoutModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-navy-800 border border-slate-700 rounded-3xl max-w-xl w-full p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
             <button onclick="closeCheckout()" class="absolute top-6 right-6 text-slate-400 hover:text-white text-xl">
@@ -373,7 +473,13 @@
             </button>
 
             <h3 class="text-2xl font-black text-white mb-1">Pasarela de Pago Segura B2B</h3>
-            <p id="modalSubtitulo" class="text-brand-cyan text-xs font-semibold mb-6">Suscripción Empresarial Soporte360</p>
+            <p id="modalSubtitulo" class="text-brand-cyan text-xs font-semibold mb-4">Suscripción Empresarial Soporte360</p>
+
+            <!-- AVISO DE DEMOSTRACIÓN ACADÉMICA -->
+            <div class="mb-4 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[11px] p-3 rounded-xl font-medium flex items-center space-x-2">
+                <i class="fa-solid fa-circle-info text-base shrink-0"></i>
+                <span>Demostración académica: no ingreses datos reales de tarjeta.</span>
+            </div>
 
             <form id="paymentForm" onsubmit="procesarPago(event)" class="space-y-4 text-xs">
                 <div>
@@ -428,6 +534,14 @@
                     </div>
                 </div>
 
+                <!-- CASILLA DE ACEPTACIÓN DE TÉRMINOS Y CONDICIONES -->
+                <div class="pt-2">
+                    <label class="flex items-start space-x-2 text-slate-300 cursor-pointer">
+                        <input type="checkbox" id="aceptaTerminos" required class="mt-0.5 rounded border-slate-700 bg-slate-900 text-brand-cyan focus:ring-brand-cyan">
+                        <span>He leído y acepto los <button type="button" onclick="openModal('terminosModal')" class="text-brand-cyan underline hover:text-white">Términos y Condiciones</button> y la <button type="button" onclick="openModal('privacidadModal')" class="text-brand-cyan underline hover:text-white">Política de Privacidad</button>.</span>
+                    </label>
+                </div>
+
                 <div class="pt-4 border-t border-slate-700/60 flex items-center justify-between">
                     <span class="text-slate-400"><i class="fa-solid fa-lock text-emerald-400 mr-1"></i> Cifrado SSL 256-bit</span>
                     <button type="submit" id="btnConfirmarPago" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-6 py-3 rounded-xl transition">
@@ -438,7 +552,64 @@
         </div>
     </div>
 
-    <!-- SCRIPT DE LÓGICA DE NEGOCIO Y CONEXIÓN A FIREBASE -->
+    <!-- MODAL INTERACTIVO: TÉRMINOS Y CONDICIONES -->
+    <div id="terminosModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-navy-800 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative max-h-[85vh] overflow-y-auto text-slate-300 text-xs leading-relaxed space-y-4">
+            <button onclick="closeModal('terminosModal')" class="absolute top-6 right-6 text-slate-400 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <h3 class="text-2xl font-black text-white border-b border-slate-700 pb-3">Términos y Condiciones del Servicio</h3>
+            <p class="text-slate-400"><strong>Soporte360</strong> (en proceso de constitución como Soporte360, S.A.S.) · San Miguel, El Salvador.</p>
+
+            <h4 class="text-white font-bold text-sm pt-2">1. Cobertura del Servicio</h4>
+            <p>Soporte360 presta soporte técnico de Tecnologías de la Información a Mipymes en San Miguel: monitoreo remoto preventivo (RMM 24/7), asistencia remota ilimitada y visitas presenciales programadas según el plan contratado.</p>
+
+            <h4 class="text-white font-bold text-sm pt-2">2. Planes y Tarifas</h4>
+            <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Plan Esencial ($89.00/mes):</strong> Hasta 5 equipos, monitoreo 24/7, soporte remoto ilimitado. Visitas presenciales a $25.00 c/u.</li>
+                <li><strong>Plan Pro PyME ($169.00/mes):</strong> Hasta 10 equipos, monitoreo 24/7, soporte remoto ilimitado (< 15 min SLA), 2 visitas presenciales gratis al mes y copago de $15.00 a partir de la 3.ª visita.</li>
+                <li><strong>Plan Enterprise ($289.00/mes):</strong> Hasta 20 equipos, SLA prioritario (< 10 min), visitas presenciales ilimitadas y auditoría trimestral.</li>
+            </ul>
+
+            <h4 class="text-white font-bold text-sm pt-2">3. Prueba Gratuita (14 Días)</h4>
+            <p>El Plan Pro PyME incluye 14 días de prueba sin cobro inicial. Durante este periodo, el cliente puede cancelar el servicio sin responsabilidad financiera escribiendo a soporte360@gmail.com o vía WhatsApp al 2667-2526.</p>
+
+            <h4 class="text-white font-bold text-sm pt-2">4. Tiempos de Respuesta (SLA)</h4>
+            <p>Los tiempos de respuesta garantizados por contrato se cuentan desde la recepción del ticket en el Centro de Monitoreo (NOC). Para la zona urbana de San Miguel, la atención presencial técnica se garantiza en menos de 30 minutos cuando se requiera.</p>
+
+            <div class="pt-4 border-t border-slate-700 flex justify-end">
+                <button onclick="closeModal('terminosModal')" class="bg-brand-blue hover:bg-blue-600 text-white font-bold px-6 py-2.5 rounded-xl transition">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL INTERACTIVO: POLÍTICA DE PRIVACIDAD -->
+    <div id="privacidadModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-navy-800 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative max-h-[85vh] overflow-y-auto text-slate-300 text-xs leading-relaxed space-y-4">
+            <button onclick="closeModal('privacidadModal')" class="absolute top-6 right-6 text-slate-400 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <h3 class="text-2xl font-black text-white border-b border-slate-700 pb-3">Política de Privacidad y Protección de Datos</h3>
+            <p class="text-slate-400">Soporte360 · San Miguel, El Salvador · Última actualización: 2026.</p>
+
+            <h4 class="text-white font-bold text-sm pt-2">1. Datos Recopilados</h4>
+            <p>Recopilamos únicamente la información necesaria para prestar el servicio de soporte preventivo B2B: Razón Social, NIT/NRC, Teléfono/WhatsApp de contacto, Correo de Facturación, últimos 4 dígitos de tarjeta corporativa y logs técnicos de diagnóstico de los equipos de cómputo autorizados.</p>
+
+            <h4 class="text-white font-bold text-sm pt-2">2. Uso de la Información</h4>
+            <p>Los datos capturados se utilizan exclusivamente para resolver incidentes en el NOC, gestionar el mantenimiento preventivo RMM, emitir Comprobantes de Crédito Fiscal (CCF / DTE) y notificar el estado de las visitas presenciales.</p>
+
+            <h4 class="text-white font-bold text-sm pt-2">3. Seguridad y Confidencialidad</h4>
+            <p>Operamos bajo estrictos protocolos de confidencialidad y cifrado digital SSL 256-bit. No vendemos ni compartimos información empresarial con terceros salvo las plataformas en la nube indispensables para la prestación del servicio (Firebase Realtime DB, Vercel).</p>
+
+            <div class="pt-4 border-t border-slate-700 flex justify-end">
+                <button onclick="closeModal('privacidadModal')" class="bg-brand-blue hover:bg-blue-600 text-white font-bold px-6 py-2.5 rounded-xl transition">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE LÓGICA DE NEGOCIO, CONTROL DE MODALES Y FIREBASE -->
     <script>
         // Configuración de tu proyecto real de Firebase
         const firebaseConfig = {
@@ -467,6 +638,35 @@
         let planSeleccionado = "Plan Pro PyME";
         let montoPlanSeleccionado = 169;
         let tarjetaSeleccionada = "VISA";
+
+        // VERIFICAR CONSENTIMIENTO DE COOKIES / TÉRMINOS
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('soporte360_cookies_accepted') === 'true') {
+                const banner = document.getElementById('cookiesBanner');
+                if (banner) banner.classList.add('hidden');
+            }
+        });
+
+        function aceptarCookies() {
+            localStorage.setItem('soporte360_cookies_accepted', 'true');
+            const banner = document.getElementById('cookiesBanner');
+            if (banner) {
+                banner.classList.add('translate-y-full', 'opacity-0');
+                setTimeout(() => banner.classList.add('hidden'), 500);
+            }
+            mostrarToast("Preferencia de privacidad y términos guardada.");
+        }
+
+        // CONTROL DE MODALES INTERACTIVOS
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        }
 
         // Toast de Notificación Comercial
         function mostrarToast(mensaje) {
@@ -590,6 +790,13 @@
         // 3. Procesamiento de Pago -> Guarda en Firebase según el tipo de plan
         function procesarPago(e) {
             e.preventDefault();
+
+            // Validar casilla de términos
+            if (!document.getElementById('aceptaTerminos').checked) {
+                mostrarToast("Debes aceptar los Términos y Condiciones para continuar.");
+                return;
+            }
+
             const razonSocial = document.getElementById('razonSocialInput').value;
             const nit = document.getElementById('nitInput').value;
             const telefono = document.getElementById('telefonoInput').value;
